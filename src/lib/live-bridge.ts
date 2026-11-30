@@ -347,6 +347,8 @@ function codexUpstream(handlers: UpstreamHandlers): Upstream | null {
       });
       setTimeout(() => { offAnswer(); reject(new Error("Codex no contestó la conexión de voz")); }, 30_000);
     });
+    // When the request below fails first nobody awaits the answer, and its timeout must not go unhandled.
+    answer.catch(() => undefined);
     await codex.request("thread/realtime/start", {
       threadId,
       transport: { type: "webrtc", sdp: peer.localDescription?.sdp },
